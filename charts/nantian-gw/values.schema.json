@@ -422,10 +422,6 @@
                     }
                   }
                 },
-                "dashboardApi": {
-                  "type": "object",
-                  "additionalProperties": true
-                },
                 "features": {
                   "type": "object",
                   "additionalProperties": true

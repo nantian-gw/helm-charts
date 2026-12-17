@@ -48,6 +48,7 @@ if gateway_api.get("channel") != "standard":
 PY
 
 bash scripts/test-version-docs.sh
+bash scripts/test-controlplane-config-contract.sh
 
 helm lint "$chart_dir"
 
@@ -61,7 +62,11 @@ grep -q 'name: nantian-gw-dataplane-admin-auth' "$default_render"
 grep -q 'mountPath: /etc/nantian-gw/admin-auth' "$default_render"
 grep -q 'bearer_token_file: /etc/nantian-gw/admin-auth/token' "$default_render"
 grep -q 'mountPath: /etc/nantian-gw/dataplane-admin-auth' "$default_render"
-grep -q 'bearer_token_file: /etc/nantian-gw/dataplane-admin-auth/token' "$default_render"
+grep -q 'bearerTokenFile: /etc/nantian-gw/dataplane-admin-auth/token' "$default_render"
+if grep -q 'bearer_token_file: /etc/nantian-gw/dataplane-admin-auth/token' "$default_render"; then
+  echo "controlplane dataplaneAggregation must not render snake_case bearer_token_file" >&2
+  exit 1
+fi
 if grep -q 'kind: CustomResourceDefinition' "$default_render"; then
   echo "default production render unexpectedly contains Gateway API CRDs" >&2
   exit 1
@@ -348,6 +353,64 @@ def assert_dataplane_xds_tls(config, message_prefix):
         raise SystemExit(f"{message_prefix} xds_tls.key_path default mismatch")
 
 
+ADMIN_RUNTIME_ALLOWED_KEYS = {
+    "readHeaderTimeout",
+    "readTimeout",
+    "writeTimeout",
+    "idleTimeout",
+    "dataplaneAggregation",
+}
+DATAPLANE_AGGREGATION_ALLOWED_KEYS = {
+    "serviceName",
+    "namespace",
+    "portName",
+    "timeout",
+    "bearerTokenFile",
+}
+
+
+def assert_controlplane_admin_runtime_contract(
+    config, message_prefix, service_name, namespace
+):
+    if "dashboardApi" in config:
+        raise SystemExit(
+            f"{message_prefix} controlplane config must not contain the dead dashboardApi block"
+        )
+    admin_runtime = config.get("adminRuntime")
+    if not isinstance(admin_runtime, dict):
+        raise SystemExit(f"{message_prefix} must render adminRuntime config")
+    unknown_keys = sorted(set(admin_runtime) - ADMIN_RUNTIME_ALLOWED_KEYS)
+    if unknown_keys:
+        raise SystemExit(
+            f"{message_prefix} adminRuntime has keys not present in the gateway config: {unknown_keys}"
+        )
+    if admin_runtime.get("idleTimeout") != "2m":
+        raise SystemExit(
+            f"{message_prefix} adminRuntime.idleTimeout must render 2m, got {admin_runtime.get('idleTimeout')!r}"
+        )
+    aggregation = admin_runtime.get("dataplaneAggregation")
+    if not isinstance(aggregation, dict):
+        raise SystemExit(f"{message_prefix} must render adminRuntime.dataplaneAggregation config")
+    unknown_aggregation_keys = sorted(
+        set(aggregation) - DATAPLANE_AGGREGATION_ALLOWED_KEYS
+    )
+    if unknown_aggregation_keys:
+        raise SystemExit(
+            f"{message_prefix} adminRuntime.dataplaneAggregation has keys not present in the gateway config: {unknown_aggregation_keys}"
+        )
+    expected_aggregation = {
+        "serviceName": service_name,
+        "namespace": namespace,
+        "portName": "admin",
+        "timeout": "2s",
+        "bearerTokenFile": "/etc/nantian-gw/dataplane-admin-auth/token",
+    }
+    if aggregation != expected_aggregation:
+        raise SystemExit(
+            f"{message_prefix} adminRuntime.dataplaneAggregation mismatch: expected {expected_aggregation}, got {aggregation}"
+        )
+
+
 for render_path in sys.argv[1:]:
     load_strict(render_path)
 
@@ -384,15 +447,9 @@ for deployment_name, deployment in deployments.items():
 controlplane_config = yaml.safe_load(
     configmaps["nantian-gw-controlplane-config"]["data"]["config.yaml"]
 )
-expected_admin_url = (
-    "http://nantian-gw-dataplane-admin.nantian-gw.svc.cluster.local:19080"
+assert_controlplane_admin_runtime_contract(
+    controlplane_config, "default", "nantian-gw-dataplane-admin", "nantian-gw"
 )
-actual_admin_url = controlplane_config["dashboardApi"]["dataplaneAdminUrl"]
-if actual_admin_url != expected_admin_url:
-    raise SystemExit(
-        "controlplane dashboardApi.dataplaneAdminUrl mismatch: "
-        f"expected {expected_admin_url}, got {actual_admin_url}"
-    )
 dashboard_cfg = controlplane_config.get("dashboard") or {}
 if dashboard_cfg.get("enabled") is not True:
     raise SystemExit("default controlplane dashboard.enabled must render as true")
@@ -525,15 +582,9 @@ custom_configmaps = {
 custom_controlplane_config = yaml.safe_load(
     custom_configmaps["customgw-controlplane-config"]["data"]["config.yaml"]
 )
-expected_custom_admin_url = (
-    "http://customgw-dataplane-admin.workload-ns.svc.cluster.local:19080"
+assert_controlplane_admin_runtime_contract(
+    custom_controlplane_config, "custom namespace", "customgw-dataplane-admin", "workload-ns"
 )
-actual_custom_admin_url = custom_controlplane_config["dashboardApi"]["dataplaneAdminUrl"]
-if actual_custom_admin_url != expected_custom_admin_url:
-    raise SystemExit(
-        "custom controlplane dashboardApi.dataplaneAdminUrl mismatch: "
-        f"expected {expected_custom_admin_url}, got {actual_custom_admin_url}"
-    )
 
 dashboard_disabled_docs = load_safe(sys.argv[7])
 dashboard_disabled_configmaps = {

@@ -204,15 +204,6 @@ controlplane:
     secretKey: token
 ```
 
-`controlplane.config.dashboardApi.dataplaneAdminUrl` is empty by default. When empty, the chart computes the in-cluster dataplane admin Service URL from the rendered chart name and namespace, for example `http://nantian-gw-dataplane-admin.nantian-gw.svc.cluster.local:19080`. Set it explicitly only when the control plane must call a different dataplane admin endpoint:
-
-```yaml
-controlplane:
-  config:
-    dashboardApi:
-      dataplaneAdminUrl: http://custom-dataplane-admin.nantian-gw.svc.cluster.local:19080
-```
-
 `controlplane.config.dashboard` controls the Dashboard-facing capability policy that the control plane publishes to the UI. By default, `controlplane.config.dashboard.enabled` follows the chart-level `dashboard.enabled` toggle, so disabling the Dashboard deployment also disables the published Dashboard capability policy unless you explicitly override it:
 
 ```yaml
@@ -617,15 +608,6 @@ controlplane:
     bearerTokenFile: /etc/nantian-gw/admin-auth/token
     existingSecret: nantian-controlplane-admin-auth
     secretKey: token
-```
-
-`controlplane.config.dashboardApi.dataplaneAdminUrl` 默认为空。为空时，Chart 会根据渲染后的 chart 名称和 namespace 自动计算集群内数据面 Admin Service 地址，例如 `http://nantian-gw-dataplane-admin.nantian-gw.svc.cluster.local:19080`。只有当控制面需要访问不同的数据面 Admin 端点时才需要显式设置：
-
-```yaml
-controlplane:
-  config:
-    dashboardApi:
-      dataplaneAdminUrl: http://custom-dataplane-admin.nantian-gw.svc.cluster.local:19080
 ```
 
 `controlplane.config.dashboard` 用于控制控制面向 Dashboard 发布的能力策略。默认情况下，`controlplane.config.dashboard.enabled` 会跟随 chart 级别的 `dashboard.enabled` 开关，因此当你关闭 Dashboard 工作负载时，控制面默认也会同步发布 `dashboard.enabled=false`，除非你显式覆盖：
