@@ -204,6 +204,8 @@ controlplane:
     secretKey: token
 ```
 
+`values-production.yaml` keeps `controlplane.config.adminAuth.authMode: kubernetes` (TokenReview) and leaves the static token empty. If you switch to `authMode: static`, provide a real strong `bearerToken` or a Secret-backed `bearerTokenFile`; rendering fails on empty or placeholder/sentinel tokens such as `change-me*`.
+
 `controlplane.config.dashboardApi.dataplaneAdminUrl` is empty by default. When empty, the chart computes the in-cluster dataplane admin Service URL from the rendered chart name and namespace, for example `http://nantian-gw-dataplane-admin.nantian-gw.svc.cluster.local:19080`. Set it explicitly only when the control plane must call a different dataplane admin endpoint:
 
 ```yaml
@@ -618,6 +620,8 @@ controlplane:
     existingSecret: nantian-controlplane-admin-auth
     secretKey: token
 ```
+
+`values-production.yaml` 保持 `controlplane.config.adminAuth.authMode: kubernetes`（TokenReview）并将静态 token 留空。如果改为 `authMode: static`，请提供真正强随机的 `bearerToken` 或由 Secret 支持的 `bearerTokenFile`；如果 token 为空或为 `change-me*` 等占位符，渲染会直接失败。
 
 `controlplane.config.dashboardApi.dataplaneAdminUrl` 默认为空。为空时，Chart 会根据渲染后的 chart 名称和 namespace 自动计算集群内数据面 Admin Service 地址，例如 `http://nantian-gw-dataplane-admin.nantian-gw.svc.cluster.local:19080`。只有当控制面需要访问不同的数据面 Admin 端点时才需要显式设置：
 

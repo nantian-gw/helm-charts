@@ -11,11 +11,14 @@ controlplane:
   image:
     tag: ""
     pullPolicy: IfNotPresent
-  # Production: must set a bearerToken or use authMode: kubernetes
+  # Production: defaults to Kubernetes TokenReview admin authentication.
+  # To use static auth instead, set authMode: "static" and provide a strong
+  # bearerToken (or mount one via controlplane.adminAuth.existingSecret and
+  # set controlplane.config.adminAuth.bearerTokenFile).
   config:
     adminAuth:
-      authMode: "static"
-      bearerToken: "change-me-to-a-strong-random-token"  # REQUIRED: Set this to a strong random token for production
+      authMode: "kubernetes"
+      bearerToken: ""
       bearerTokenFile: ""
 
 dataplane:
