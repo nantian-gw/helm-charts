@@ -330,7 +330,7 @@ Only used when the chart is supplying the bearer token Secret.
 {{- $cfg := default (dict) .Values.controlplane.config -}}
 {{- $adminRuntime := default (dict) (get $cfg "adminRuntime") -}}
 {{- $dataplaneAggregation := default (dict) (get $adminRuntime "dataplaneAggregation") -}}
-{{- $configuredPath := trim (default "" (get $dataplaneAggregation "bearer_token_file")) -}}
+{{- $configuredPath := trim (default "" (get $dataplaneAggregation "bearerTokenFile")) -}}
 {{- if $configuredPath -}}
 {{- $configuredPath -}}
 {{- else -}}
@@ -345,7 +345,7 @@ Returns whether the controlplane should auto-mount the dataplane admin auth Secr
 {{- $cfg := default (dict) .Values.controlplane.config -}}
 {{- $adminRuntime := default (dict) (get $cfg "adminRuntime") -}}
 {{- $dataplaneAggregation := default (dict) (get $adminRuntime "dataplaneAggregation") -}}
-{{- $configuredPath := trim (default "" (get $dataplaneAggregation "bearer_token_file")) -}}
+{{- $configuredPath := trim (default "" (get $dataplaneAggregation "bearerTokenFile")) -}}
 {{- if and .Values.controlplane.enabled .Values.dataplane.enabled (eq (include "nantian-gw.dataplaneAdminAuthUsesSecret" .) "true") (not $configuredPath) -}}
 true
 {{- else -}}
@@ -360,11 +360,6 @@ Controlplane config as YAML
 {{- $cfg := deepCopy .Values.controlplane.config -}}
 {{- /* controllerName is the single source of truth at gatewayClass.controllerName */ -}}
 {{- $_ := set $cfg "controllerName" .Values.gatewayClass.controllerName -}}
-{{- $dashboardApi := default (dict) $cfg.dashboardApi -}}
-{{- if not (get $dashboardApi "dataplaneAdminUrl") -}}
-{{- $_ := set $dashboardApi "dataplaneAdminUrl" (printf "http://%s-dataplane-admin.%s.svc.cluster.local:19080" (include "nantian-gw.name" .) (include "nantian-gw.namespace" .)) -}}
-{{- $_ := set $cfg "dashboardApi" $dashboardApi -}}
-{{- end -}}
 {{- $adminRuntime := default (dict) $cfg.adminRuntime -}}
 {{- if .Values.dataplane.enabled -}}
 {{- $dataplaneAggregation := default (dict) (get $adminRuntime "dataplaneAggregation") -}}
@@ -380,8 +375,8 @@ Controlplane config as YAML
 {{- if not (get $dataplaneAggregation "timeout") -}}
 {{- $_ := set $dataplaneAggregation "timeout" "2s" -}}
 {{- end -}}
-{{- if and (eq (include "nantian-gw.controlplaneDataplaneAdminAuthNeedsMount" .) "true") (not (get $dataplaneAggregation "bearer_token_file")) -}}
-{{- $_ := set $dataplaneAggregation "bearer_token_file" (include "nantian-gw.controlplaneDataplaneAdminAuthFilePath" .) -}}
+{{- if and (eq (include "nantian-gw.controlplaneDataplaneAdminAuthNeedsMount" .) "true") (not (get $dataplaneAggregation "bearerTokenFile")) -}}
+{{- $_ := set $dataplaneAggregation "bearerTokenFile" (include "nantian-gw.controlplaneDataplaneAdminAuthFilePath" .) -}}
 {{- end -}}
 {{- $_ := set $adminRuntime "dataplaneAggregation" $dataplaneAggregation -}}
 {{- $_ := set $cfg "adminRuntime" $adminRuntime -}}

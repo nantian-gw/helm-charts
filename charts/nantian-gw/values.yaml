@@ -184,7 +184,7 @@ controlplane:
       readHeaderTimeout: "5s"
       readTimeout: "30s"
       writeTimeout: "30s"
-      idle_timeout: "2m"
+      idleTimeout: "2m"
     log:
       level: "info"
       format: "json"
@@ -239,13 +239,6 @@ controlplane:
       retryBackoff: "1s"
     adminReadiness:
       mode: "snapshot"
-    dashboardApi:
-      enabled: true
-      basePath: "/api/dashboard"
-      # Empty value computes the in-cluster dataplane admin Service URL from the chart name and namespace.
-      dataplaneAdminUrl: ""
-      requestTimeout: "5s"
-      resourceMutationsEnabled: true
     dashboard:
       # enabled defaults to .Values.dashboard.enabled when unset so the rendered controlplane policy
       # follows the chart-level dashboard deployment toggle by default.
