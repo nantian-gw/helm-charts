@@ -311,6 +311,45 @@ controlplane:
 
 ---
 
+## Option 4: Single Secret via `global.existingSecret`
+
+When `global.existingSecret` is set, the chart does not create the dashboard auth,
+dataplane admin auth, or dataplane session persistence Secrets and references the
+given Secret everywhere instead (before the per-component `existingSecret` fields).
+
+Create one Secret with the chart-managed credentials. The keys match
+`dataplane.adminAuth.secretKey` (default `token`) and
+`dataplane.sessionPersistence.secretKey` (default `session-persistence`); the
+dashboard key is always `auth-secret`:
+
+```bash
+kubectl create secret generic nantian-gw-credentials \
+  --from-literal=auth-secret=change-me \
+  --from-literal=token=change-me \
+  --from-literal=session-persistence=change-me
+```
+
+```yaml
+global:
+  existingSecret: nantian-gw-credentials
+
+certs:
+  generate: false   # TLS is managed elsewhere (see below)
+```
+
+| Key | Purpose |
+|---|---|
+| `auth-secret` | Dashboard `AUTH_SECRET` (NextAuth) |
+| `token` | Dataplane admin bearer token |
+| `session-persistence` | Dataplane session persistence HMAC key |
+
+TLS certificates are intentionally **not** part of `global.existingSecret`. Keep
+`controlplane.grpcTLS.existingSecret`, `dataplane.xdsTLS.existingSecret`, and
+`certs.generate` on their own so each Secret carries the correct multi-key
+material.
+
+---
+
 ## Secret Rotation Best Practices
 
 ### Automated Rotation with ESO
