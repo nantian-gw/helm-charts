@@ -185,11 +185,7 @@ spec:
         {{- end }}
         - name: session-persistence
           secret:
-            {{- if .Values.dataplane.sessionPersistence.existingSecret }}
-            secretName: {{ .Values.dataplane.sessionPersistence.existingSecret }}
-            {{- else }}
-            secretName: {{ $dpName }}-dataplane-session-persistence
-            {{- end }}
+            secretName: {{ include "nantian-gw.dataplaneSessionPersistenceSecretName" . }}
         - name: tmp
           emptyDir:
             sizeLimit: 128Mi

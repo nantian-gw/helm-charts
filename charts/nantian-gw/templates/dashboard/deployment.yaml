@@ -26,7 +26,11 @@ spec:
       labels:
         {{- include "nantian-gw.dashboard.labels" . | nindent 8 }}
       annotations:
+        {{- if or .Values.global.existingSecret .Values.dashboard.authExistingSecret }}
+        checksum/auth: {{ include "nantian-gw.dashboardAuthSecretName" . | sha256sum }}
+        {{- else }}
         checksum/auth: {{ include "nantian-gw.dashboard-auth-secret" . | sha256sum }}
+        {{- end }}
     spec:
       serviceAccountName: {{ include "nantian-gw.dashboard.serviceAccountName" . }}
       automountServiceAccountToken: {{ .Values.dashboard.serviceAccount.automountServiceAccountToken }}
@@ -96,7 +100,7 @@ spec:
             - name: AUTH_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.dashboard.authExistingSecret | default (printf "%s-%s" (include "nantian-gw.name" .) "dashboard-auth") }}
+                  name: {{ include "nantian-gw.dashboardAuthSecretName" . }}
                   key: auth-secret
             - name: AUTH_TRUST_HOST
               value: "true"

@@ -132,6 +132,21 @@ global:
 
 Use `global.commonLabels` for organization-wide labels such as owner, environment, or cost center. These labels are added to chart resources and should remain stable because selectors must not change after installation.
 
+Use `global.existingSecret` to point every chart-managed credential reference at one pre-created Secret. When set, the chart does not render the dashboard auth, dataplane admin auth, or dataplane session persistence Secrets. The Secret name resolves before component-specific overrides (`dashboard.authExistingSecret`, `dataplane.adminAuth.existingSecret`, `dataplane.sessionPersistence.existingSecret`) and chart-generated names. It must contain:
+
+| Key | Purpose |
+|---|---|
+| `auth-secret` | Dashboard `AUTH_SECRET` (NextAuth) |
+| `token` | Dataplane admin bearer token (override key name with `dataplane.adminAuth.secretKey`) |
+| `session-persistence` | Dataplane session persistence HMAC key (override key name with `dataplane.sessionPersistence.secretKey`) |
+
+```yaml
+global:
+  existingSecret: nantian-gw-credentials
+```
+
+TLS material is not part of `global.existingSecret`. Configure `controlplane.grpcTLS.existingSecret` and `dataplane.xdsTLS.existingSecret` separately, and set `certs.generate=false` when TLS certificates are managed outside the chart.
+
 ### Namespace, GatewayClass, and RBAC
 
 `namespace.create=true` creates `namespace.name`. If `namespace.create=false`, resources are installed into the Helm release namespace.
@@ -548,6 +563,21 @@ global:
 ```
 
 `global.commonLabels` 适合设置 owner、environment、cost-center 等组织级标签。由于部分标签可能参与 selector，生产环境中应保持稳定，避免升级时改变 selector。
+
+使用 `global.existingSecret` 可以让所有由 Chart 管理的凭据引用都指向同一个预先创建的 Secret。设置后，Chart 不再渲染 dashboard auth、dataplane admin auth 和 dataplane session persistence 这三个 Secret。名称解析顺序为 `global.existingSecret`、组件级覆盖字段（`dashboard.authExistingSecret`、`dataplane.adminAuth.existingSecret`、`dataplane.sessionPersistence.existingSecret`），最后才是 Chart 生成的默认名称。该 Secret 必须包含以下 key：
+
+| Key | 用途 |
+|---|---|
+| `auth-secret` | Dashboard `AUTH_SECRET`（NextAuth） |
+| `token` | Dataplane admin bearer token（可用 `dataplane.adminAuth.secretKey` 修改 key 名） |
+| `session-persistence` | Dataplane 会话持久化 HMAC key（可用 `dataplane.sessionPersistence.secretKey` 修改 key 名） |
+
+```yaml
+global:
+  existingSecret: nantian-gw-credentials
+```
+
+TLS 证书不属于 `global.existingSecret` 的范围。请单独配置 `controlplane.grpcTLS.existingSecret` 和 `dataplane.xdsTLS.existingSecret`，并在由外部管理证书时设置 `certs.generate=false`。
 
 ### Namespace、GatewayClass 和 RBAC
 

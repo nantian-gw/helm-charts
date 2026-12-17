@@ -32,6 +32,8 @@ staging_render="$tmp_dir/values-staging.rendered.yaml"
 production_render="$tmp_dir/values-production.rendered.yaml"
 ai_gateway_render="$tmp_dir/values-ai-gateway.rendered.yaml"
 service_monitor_render="$tmp_dir/service-monitor.rendered.yaml"
+global_existing_render="$tmp_dir/global-existing-secret.yaml"
+global_existing_no_certs_render="$tmp_dir/global-existing-secret-no-certs.yaml"
 
 python3 - "$chart_dir/values.yaml" <<'PY'
 import sys
@@ -245,7 +247,14 @@ helm template nantian-gw "$chart_dir" --namespace nantian-gw \
   --set serviceMonitor.enabled=true \
   --set 'serviceMonitor.fromNamespaces[0]=monitoring' > "$service_monitor_render"
 
-python3 - "$default_render" "$no_crd_render" "$standard_crd_render" "$experimental_crd_render" "$certs_render" "$custom_namespace_render" "$dashboard_disabled_render" "$dashboard_override_render" "$dashboard_ingress_render" "$self_signed_tls_render" "$cert_manager_render" "$tls_paths_render" "$session_shared_render" "$session_existing_render" "$session_override_render" "$service_monitor_render" <<'PY'
+helm template nantian-gw "$chart_dir" --namespace nantian-gw \
+  --set global.existingSecret=my-secrets > "$global_existing_render"
+
+helm template nantian-gw "$chart_dir" --namespace nantian-gw \
+  --set global.existingSecret=my-secrets \
+  --set certs.generate=false > "$global_existing_no_certs_render"
+
+python3 - "$default_render" "$no_crd_render" "$standard_crd_render" "$experimental_crd_render" "$certs_render" "$custom_namespace_render" "$dashboard_disabled_render" "$dashboard_override_render" "$dashboard_ingress_render" "$self_signed_tls_render" "$cert_manager_render" "$tls_paths_render" "$session_shared_render" "$session_existing_render" "$session_override_render" "$service_monitor_render" "$global_existing_render" "$global_existing_no_certs_render" <<'PY'
 import sys
 from pathlib import Path
 
@@ -678,6 +687,133 @@ if not network_policy_allows_namespace(
     raise SystemExit(
         "dataplane NetworkPolicy must allow configured monitoring namespace to metrics/admin port"
     )
+
+
+def deployment_secret_refs(path):
+    refs = []
+    for dep in docs_by_kind(path, "Deployment"):
+        pod_spec = dep.get("spec", {}).get("template", {}).get("spec", {})
+        for volume in pod_spec.get("volumes", []):
+            secret = volume.get("secret")
+            if isinstance(secret, dict) and secret.get("secretName"):
+                refs.append(secret["secretName"])
+        containers = pod_spec.get("containers", []) + pod_spec.get("initContainers", [])
+        for container in containers:
+            for env in container.get("env", []):
+                ref = env.get("valueFrom", {}).get("secretKeyRef")
+                if isinstance(ref, dict) and ref.get("name"):
+                    refs.append(ref["name"])
+    return refs
+
+
+managed_credential_secrets = {
+    "nantian-gw-dashboard-auth",
+    "nantian-gw-dataplane-admin-auth",
+    "nantian-gw-dataplane-session-persistence",
+}
+allowed_tls_secrets = {
+    "nantian-gw-grpc-server-tls",
+    "nantian-gw-grpc-client-tls",
+}
+
+for path, expect_no_secrets in [
+    (sys.argv[17], False),
+    (sys.argv[18], True),
+]:
+    secret_names = {
+        doc["metadata"]["name"] for doc in docs_by_kind(path, "Secret")
+    }
+    unexpected_rendered = secret_names & managed_credential_secrets
+    if unexpected_rendered:
+        raise SystemExit(
+            "global.existingSecret render must not create chart-managed credential Secrets: "
+            f"{sorted(unexpected_rendered)}"
+        )
+    if expect_no_secrets and secret_names:
+        raise SystemExit(
+            "global.existingSecret with certs.generate=false must render no Secrets, got "
+            f"{sorted(secret_names)}"
+        )
+    refs = deployment_secret_refs(path)
+    if "my-secrets" not in refs:
+        raise SystemExit(
+            f"{path}: global.existingSecret=my-secrets is not referenced by any Deployment"
+        )
+    unexpected_refs = {
+        ref
+        for ref in refs
+        if ref != "my-secrets" and ref not in allowed_tls_secrets
+    }
+    if unexpected_refs:
+        raise SystemExit(
+            f"{path}: unexpected Deployment secret references: {sorted(unexpected_refs)}"
+        )
+    if expect_no_secrets and set(refs) != {"my-secrets"}:
+        raise SystemExit(
+            f"{path}: all Deployment secret references must resolve to my-secrets, got "
+            f"{sorted(set(refs))}"
+        )
+
+    dashboard = named_doc(path, "Deployment", "nantian-gw-dashboard")
+    dashboard_pod = dashboard["spec"]["template"]
+    if "checksum/auth" not in dashboard_pod.get("metadata", {}).get("annotations", {}):
+        raise SystemExit(f"{path}: dashboard missing checksum/auth annotation")
+    dashboard_env = {
+        env.get("name"): env
+        for env in dashboard_pod["spec"]["containers"][0].get("env", [])
+    }
+    auth_ref = dashboard_env["AUTH_SECRET"]["valueFrom"]["secretKeyRef"]
+    if auth_ref.get("name") != "my-secrets" or auth_ref.get("key") != "auth-secret":
+        raise SystemExit(
+            f"{path}: dashboard AUTH_SECRET must reference my-secrets/auth-secret"
+        )
+    dp_ref = dashboard_env["DATAPLANE_BEARER_TOKEN"]["valueFrom"]["secretKeyRef"]
+    if dp_ref.get("name") != "my-secrets" or dp_ref.get("key") != "token":
+        raise SystemExit(
+            f"{path}: dashboard DATAPLANE_BEARER_TOKEN must reference my-secrets/token"
+        )
+
+    dataplane = named_doc(path, "Deployment", "nantian-gw-dataplane")
+    dp_volumes = {
+        volume["name"]: volume
+        for volume in dataplane["spec"]["template"]["spec"].get("volumes", [])
+    }
+    admin_volume = dp_volumes["admin-auth"]["secret"]
+    if admin_volume.get("secretName") != "my-secrets":
+        raise SystemExit(
+            f"{path}: dataplane admin-auth volume must reference my-secrets"
+        )
+    if {"key": "token", "path": "token"} not in admin_volume.get("items", []):
+        raise SystemExit(
+            f"{path}: dataplane admin-auth volume must project the token key"
+        )
+    if dp_volumes["session-persistence"]["secret"].get("secretName") != "my-secrets":
+        raise SystemExit(
+            f"{path}: dataplane session-persistence volume must reference my-secrets"
+        )
+    dp_config = dataplane_config(path)
+    if (
+        (dp_config.get("admin_auth") or {}).get("bearer_token_file")
+        != "/etc/nantian-gw/admin-auth/token"
+    ):
+        raise SystemExit(f"{path}: dataplane admin bearer_token_file mismatch")
+    if (
+        (dp_config.get("session_persistence") or {}).get("secret_key_file")
+        != "/etc/nantian-gw/session-persistence/session-persistence"
+    ):
+        raise SystemExit(
+            f"{path}: dataplane session_persistence.secret_key_file mismatch"
+        )
+
+    controlplane = named_doc(path, "Deployment", "nantian-gw-controlplane")
+    cp_volumes = {
+        volume["name"]: volume
+        for volume in controlplane["spec"]["template"]["spec"].get("volumes", [])
+    }
+    if cp_volumes["dataplane-admin-auth"]["secret"].get("secretName") != "my-secrets":
+        raise SystemExit(
+            f"{path}: controlplane dataplane-admin-auth volume must reference my-secrets"
+        )
 PY
 
 if grep -Eq 'gen(CA|SignedCert).*\b3650\b' "$chart_dir/templates/certs.yaml"; then

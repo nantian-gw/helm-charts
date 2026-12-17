@@ -265,12 +265,43 @@ false
 
 {{/*
 Resolve the dataplane admin auth Secret name.
+Resolution order: global.existingSecret, dataplane.adminAuth.existingSecret, chart default.
 */}}
 {{- define "nantian-gw.dataplaneAdminAuthSecretName" -}}
-{{- if .Values.dataplane.adminAuth.existingSecret -}}
+{{- if .Values.global.existingSecret -}}
+{{- .Values.global.existingSecret -}}
+{{- else if .Values.dataplane.adminAuth.existingSecret -}}
 {{- .Values.dataplane.adminAuth.existingSecret -}}
 {{- else -}}
 {{- printf "%s-dataplane-admin-auth" (include "nantian-gw.name" .) -}}
+{{- end -}}
+{{- end }}
+
+{{/*
+Resolve the dashboard auth Secret name.
+Resolution order: global.existingSecret, dashboard.authExistingSecret, chart default.
+*/}}
+{{- define "nantian-gw.dashboardAuthSecretName" -}}
+{{- if .Values.global.existingSecret -}}
+{{- .Values.global.existingSecret -}}
+{{- else if .Values.dashboard.authExistingSecret -}}
+{{- .Values.dashboard.authExistingSecret -}}
+{{- else -}}
+{{- printf "%s-dashboard-auth" (include "nantian-gw.name" .) -}}
+{{- end -}}
+{{- end }}
+
+{{/*
+Resolve the dataplane session persistence Secret name.
+Resolution order: global.existingSecret, dataplane.sessionPersistence.existingSecret, chart default.
+*/}}
+{{- define "nantian-gw.dataplaneSessionPersistenceSecretName" -}}
+{{- if .Values.global.existingSecret -}}
+{{- .Values.global.existingSecret -}}
+{{- else if .Values.dataplane.sessionPersistence.existingSecret -}}
+{{- .Values.dataplane.sessionPersistence.existingSecret -}}
+{{- else -}}
+{{- printf "%s-dataplane-session-persistence" (include "nantian-gw.name" .) -}}
 {{- end -}}
 {{- end }}
 
