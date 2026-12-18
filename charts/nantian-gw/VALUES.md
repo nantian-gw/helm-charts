@@ -25,7 +25,7 @@ networkPolicies:
 
 The default mode keeps experimental runtime features disabled, does not render cluster-scoped Gateway API CRDs, creates two control plane replicas, creates two data plane replicas, enables PodDisruptionBudgets when replicas are greater than one, and keeps NetworkPolicies enabled.
 
-The base chart defaults use the `latest` tag for control plane, data plane, and dashboard images so a fresh install follows the currently published public images. The production preset pins the current published component images to immutable `sha-*` tags; replace those tags with your promoted release tags or digests during release promotion. Configure external secrets for TLS and admin authentication, and run the validation command before rollout:
+The base chart pins the control plane, data plane, and dashboard images to the `v2026.08.0-alpha.1` tag (the `Chart.yaml` `appVersion`) so quick installs deploy the current published component images. The production preset leaves component image tags empty, so the release pipeline must inject your promoted release tags or digests before installing. Configure external secrets for TLS and admin authentication, and run the validation command before rollout:
 
 ```bash
 helm lint charts/nantian-gw
@@ -48,7 +48,7 @@ helm upgrade --install nantian-gw charts/nantian-gw \
 - `values-production.yaml`: explicit production baseline
 - `values-ai-gateway.yaml`: experimental runtime plus AI gateway overlay
 
-These preset files intentionally do not set environment-specific secrets, Ingress hosts, TLS issuers, or existing Secret names. The production preset sets immutable component image tags for the current validated image set.
+These preset files intentionally do not set environment-specific secrets, Ingress hosts, TLS issuers, or existing Secret names. The production preset leaves component image tags empty for the release pipeline to inject.
 
 这些预设文件用于覆盖基础默认值，而不是替代 `values.yaml`。建议使用 `-f values.yaml -f values-*.yaml` 的叠加方式。
 
@@ -57,7 +57,7 @@ These preset files intentionally do not set environment-specific secrets, Ingres
 - `values-production.yaml`：生产环境基线
 - `values-ai-gateway.yaml`：实验性运行时与 AI 网关场景
 
-这些预设不会内置环境相关的 Secret、Ingress Host、TLS Issuer 或已有 Secret 名称。生产 preset 会内置当前验证过的不可变组件镜像 tag。
+这些预设不会内置环境相关的 Secret、Ingress Host、TLS Issuer 或已有 Secret 名称。生产 preset 会将组件镜像 tag 留空，由发布流水线注入。
 
 ### Feature Modes
 
@@ -169,8 +169,8 @@ controlplane:
   replicas: 2
   image:
     repository: nantian-gw/nantian-controlplane
-    tag: latest
-    pullPolicy: Always
+    tag: v2026.08.0-alpha.1
+    pullPolicy: IfNotPresent
   resources:
     requests:
       cpu: 100m
@@ -182,7 +182,7 @@ controlplane:
     enabled: true
 ```
 
-Use at least two replicas for availability. Keep leader election enabled when replicas are greater than one. The current default `tag` is `latest` so quick installs follow the current public image set. Production rollouts should override it with an immutable release tag or digest.
+Use at least two replicas for availability. Keep leader election enabled when replicas are greater than one. The current default `tag` is `v2026.08.0-alpha.1` so quick installs deploy the current public image set. Production rollouts should override it with your promoted release tag or digest.
 
 `controlplane.grpcTLS` controls xDS/gRPC server TLS secret mounting:
 
@@ -262,8 +262,8 @@ dataplane:
   replicas: 2
   image:
     repository: nantian-gw/dataplane
-    tag: latest
-    pullPolicy: Always
+    tag: v2026.08.0-alpha.1
+    pullPolicy: IfNotPresent
   resources:
     requests:
       cpu: 250m
@@ -332,8 +332,9 @@ dashboard:
     className: nginx
     host: dashboard.example.com
     tls:
-      enabled: true
-      secretName: dashboard-example-tls
+      - hosts:
+          - dashboard.example.com
+        secretName: dashboard-example-tls
     fromNamespaces:
       - ingress-nginx
 ```
@@ -471,7 +472,7 @@ networkPolicies:
 
 默认模式会关闭实验性运行时能力，不渲染集群级 Gateway API CRD，创建两个控制面副本和两个数据面副本，副本数大于 1 时启用 PodDisruptionBudget，并默认启用 NetworkPolicy。
 
-基础 chart 默认对 controlplane、dataplane 和 dashboard 都使用 `latest` tag，便于跟随当前公开发布的镜像快速安装。生产 preset 会将当前已发布组件镜像固定到不可变 `sha-*` tag；正式发布推广时应替换为已晋级的 release tag 或 digest。TLS、Admin API token 等敏感配置应使用外部 Secret；上线前运行：
+基础 chart 将 controlplane、dataplane 和 dashboard 镜像固定到 `v2026.08.0-alpha.1` tag（`Chart.yaml` 的 `appVersion`），快速安装即可使用当前已发布的组件镜像。生产 preset 会将组件镜像 tag 留空，安装前需由发布流水线注入已晋级的 release tag 或 digest。TLS、Admin API token 等敏感配置应使用外部 Secret；上线前运行：
 
 ```bash
 helm lint charts/nantian-gw
@@ -588,8 +589,8 @@ controlplane:
   replicas: 2
   image:
     repository: nantian-gw/nantian-controlplane
-    tag: latest
-    pullPolicy: Always
+    tag: v2026.08.0-alpha.1
+    pullPolicy: IfNotPresent
   resources:
     requests:
       cpu: 100m
@@ -599,7 +600,7 @@ controlplane:
       memory: 512Mi
 ```
 
-生产建议至少两个副本，并在多副本时保持 leader election 开启。当前默认 `tag` 是 `latest`，便于快速安装时跟随当前公开镜像；生产环境应在 values 中替换为不可变发布 tag 或 digest。
+生产建议至少两个副本，并在多副本时保持 leader election 开启。当前默认 `tag` 是 `v2026.08.0-alpha.1`，快速安装即可使用当前公开镜像；生产环境应在 values 中替换为已晋级的发布 tag 或 digest。
 
 `controlplane.grpcTLS` 控制 gRPC 服务端 TLS Secret 挂载：
 
@@ -679,8 +680,8 @@ dataplane:
   replicas: 2
   image:
     repository: nantian-gw/dataplane
-    tag: latest
-    pullPolicy: Always
+    tag: v2026.08.0-alpha.1
+    pullPolicy: IfNotPresent
   resources:
     requests:
       cpu: 250m
@@ -749,8 +750,9 @@ dashboard:
     className: nginx
     host: dashboard.example.com
     tls:
-      enabled: true
-      secretName: dashboard-example-tls
+      - hosts:
+          - dashboard.example.com
+        secretName: dashboard-example-tls
     fromNamespaces:
       - ingress-nginx
 ```
