@@ -22,6 +22,9 @@ jobs:
         run: |
           curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 
+      - name: Install PyYAML
+        run: python3 -m pip install --break-system-packages pyyaml
+
       - name: Validate version docs
         run: bash scripts/test-version-docs.sh
 

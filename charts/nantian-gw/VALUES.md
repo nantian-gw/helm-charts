@@ -170,7 +170,7 @@ controlplane:
   image:
     repository: nantian-gw/nantian-controlplane
     tag: v2026.08.0-alpha.1
-    pullPolicy: Always
+    pullPolicy: IfNotPresent
   resources:
     requests:
       cpu: 100m
@@ -263,7 +263,7 @@ dataplane:
   image:
     repository: nantian-gw/dataplane
     tag: v2026.08.0-alpha.1
-    pullPolicy: Always
+    pullPolicy: IfNotPresent
   resources:
     requests:
       cpu: 250m
@@ -590,7 +590,7 @@ controlplane:
   image:
     repository: nantian-gw/nantian-controlplane
     tag: v2026.08.0-alpha.1
-    pullPolicy: Always
+    pullPolicy: IfNotPresent
   resources:
     requests:
       cpu: 100m
@@ -681,7 +681,7 @@ dataplane:
   image:
     repository: nantian-gw/dataplane
     tag: v2026.08.0-alpha.1
-    pullPolicy: Always
+    pullPolicy: IfNotPresent
   resources:
     requests:
       cpu: 250m
