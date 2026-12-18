@@ -92,6 +92,40 @@ if grep -Eq 'image: ghcr\.io/nantian-gw/(nantian-controlplane|dataplane|dashboar
   echo "production preset must not render mutable latest component images" >&2
   exit 1
 fi
+if grep -Eiq 'change-?me|replace-?me|placeholder|your[-_ ]?(token|secret|password)' "$production_render"; then
+  echo "production preset must not render placeholder admin credentials" >&2
+  exit 1
+fi
+
+if helm template nantian-gw "$chart_dir" --namespace nantian-gw \
+  -f "$chart_dir/values-production.yaml" \
+  --set controlplane.config.adminAuth.authMode=static \
+  --set controlplane.config.adminAuth.bearerToken=change-me-to-a-strong-random-token \
+  > "$tmp_dir/production-placeholder-token.out" 2>&1; then
+  echo "static placeholder admin token unexpectedly passed production validation" >&2
+  exit 1
+fi
+if ! grep -q 'placeholder' "$tmp_dir/production-placeholder-token.out"; then
+  echo "placeholder admin token failure did not produce an actionable error" >&2
+  exit 1
+fi
+if helm template nantian-gw "$chart_dir" --namespace nantian-gw \
+  -f "$chart_dir/values-production.yaml" \
+  --set controlplane.config.adminAuth.authMode=static \
+  --set controlplane.config.adminAuth.bearerToken= > "$tmp_dir/production-empty-token.out" 2>&1; then
+  echo "static admin auth without a token unexpectedly passed production validation" >&2
+  exit 1
+fi
+if ! grep -q 'PRODUCTION SAFETY' "$tmp_dir/production-empty-token.out"; then
+  echo "static admin auth without a token did not produce an actionable error" >&2
+  exit 1
+fi
+helm template nantian-gw "$chart_dir" --namespace nantian-gw \
+  -f "$chart_dir/values-production.yaml" \
+  --set controlplane.config.adminAuth.authMode=static \
+  --set controlplane.config.adminAuth.bearerToken=real-operator-supplied-token-8f3a9c \
+  > "$tmp_dir/production-static-valid.out"
+grep -q 'bearerToken: real-operator-supplied-token-8f3a9c' "$tmp_dir/production-static-valid.out"
 
 helm template nantian-gw "$chart_dir" --namespace nantian-gw \
   -f "$chart_dir/values-ai-gateway.yaml" > "$ai_gateway_render"
@@ -245,7 +279,7 @@ helm template nantian-gw "$chart_dir" --namespace nantian-gw \
   --set serviceMonitor.enabled=true \
   --set 'serviceMonitor.fromNamespaces[0]=monitoring' > "$service_monitor_render"
 
-python3 - "$default_render" "$no_crd_render" "$standard_crd_render" "$experimental_crd_render" "$certs_render" "$custom_namespace_render" "$dashboard_disabled_render" "$dashboard_override_render" "$dashboard_ingress_render" "$self_signed_tls_render" "$cert_manager_render" "$tls_paths_render" "$session_shared_render" "$session_existing_render" "$session_override_render" "$service_monitor_render" <<'PY'
+python3 - "$default_render" "$no_crd_render" "$standard_crd_render" "$experimental_crd_render" "$certs_render" "$custom_namespace_render" "$dashboard_disabled_render" "$dashboard_override_render" "$dashboard_ingress_render" "$self_signed_tls_render" "$cert_manager_render" "$tls_paths_render" "$session_shared_render" "$session_existing_render" "$session_override_render" "$service_monitor_render" "$production_render" <<'PY'
 import sys
 from pathlib import Path
 
@@ -677,6 +711,31 @@ if not network_policy_allows_namespace(
 ):
     raise SystemExit(
         "dataplane NetworkPolicy must allow configured monitoring namespace to metrics/admin port"
+    )
+
+production_configmaps = {
+    doc["metadata"]["name"]: doc
+    for doc in docs_by_kind(sys.argv[17], "ConfigMap")
+}
+production_cp = yaml.safe_load(
+    production_configmaps["nantian-gw-controlplane-config"]["data"]["config.yaml"]
+)
+production_admin_auth = production_cp.get("adminAuth") or {}
+production_auth_mode = production_admin_auth.get("authMode")
+production_token = (production_admin_auth.get("bearerToken") or "").strip()
+production_token_file = (production_admin_auth.get("bearerTokenFile") or "").strip()
+placeholder_markers = ("change-me", "changeme", "replace-me", "placehold", "example")
+if any(marker in production_token.lower() for marker in placeholder_markers):
+    raise SystemExit("production controlplane adminAuth.bearerToken must not be a placeholder")
+if production_auth_mode == "static":
+    if not production_token and not production_token_file:
+        raise SystemExit(
+            "production static admin auth must set bearerToken or bearerTokenFile"
+        )
+elif production_auth_mode != "kubernetes":
+    raise SystemExit(
+        "production controlplane adminAuth must use kubernetes auth or a "
+        f"non-placeholder static secret reference, got authMode={production_auth_mode!r}"
     )
 PY
 

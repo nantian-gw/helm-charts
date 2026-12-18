@@ -1,8 +1,14 @@
 {{- if .Values.controlplane.enabled }}
 {{- $ns := include "nantian-gw.namespace" . }}
 {{- $cpName := include "nantian-gw.name" . }}
-{{- if and (eq (toString .Values.controlplane.config.adminAuth.authMode) "static") (and (empty .Values.controlplane.config.adminAuth.bearerToken) (empty .Values.controlplane.config.adminAuth.bearerTokenFile)) }}
+{{- if eq (toString .Values.controlplane.config.adminAuth.authMode) "static" }}
+{{- if and (empty .Values.controlplane.config.adminAuth.bearerToken) (empty .Values.controlplane.config.adminAuth.bearerTokenFile) }}
 {{- fail "PRODUCTION SAFETY: controlplane.config.adminAuth.authMode is 'static' but no bearerToken or bearerTokenFile is set. The admin API would be accessible without authentication. Set a bearerToken, configure bearerTokenFile, or use authMode: 'kubernetes'." }}
+{{- end }}
+{{- $staticToken := lower (trim (toString (.Values.controlplane.config.adminAuth.bearerToken | default ""))) }}
+{{- if regexMatch "(change-?me|replace-?me|placeholder|your[-_ ]?(token|secret|password)|<[^>]+>|^todo)" $staticToken }}
+{{- fail "PRODUCTION SAFETY: controlplane.config.adminAuth.bearerToken looks like a placeholder value. The admin API would be guarded by a publicly known token. Set a strong random bearerToken, configure bearerTokenFile backed by an existing Secret, or use authMode: 'kubernetes'." }}
+{{- end }}
 {{- end }}
 ---
 apiVersion: apps/v1
