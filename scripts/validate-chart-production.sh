@@ -51,6 +51,8 @@ PY
 
 bash scripts/test-version-docs.sh
 
+bash scripts/verify-backendlb-crd-parity.sh
+
 helm lint "$chart_dir"
 
 helm template nantian-gw "$chart_dir" --namespace nantian-gw > "$default_render"
@@ -138,6 +140,51 @@ helm template nantian-gw "$chart_dir" --namespace nantian-gw \
   --set featureMode=experimental > "$experimental_render"
 grep -q 'enableExperimentalGateway: true' "$experimental_render"
 grep -q 'enableAiGateway: false' "$experimental_render"
+
+python3 - "$default_render" "$experimental_render" <<'PY'
+import sys
+from pathlib import Path
+
+import yaml
+
+CRD_NAME = "backendlbpolicies.gateway.networking.k8s.io"
+
+
+def find_crd(path: str):
+    for doc in yaml.safe_load_all(Path(path).read_text()):
+        if (
+            isinstance(doc, dict)
+            and doc.get("kind") == "CustomResourceDefinition"
+            and (doc.get("metadata") or {}).get("name") == CRD_NAME
+        ):
+            return doc
+    return None
+
+
+if find_crd(sys.argv[1]) is not None:
+    raise SystemExit(f"default render must not include experimental {CRD_NAME} CRD")
+
+crd = find_crd(sys.argv[2])
+if crd is None:
+    raise SystemExit(f"experimental render must include {CRD_NAME} CRD")
+status_props = (
+    crd["spec"]["versions"][0]["schema"]["openAPIV3Schema"]
+    .get("properties", {})
+    .get("status", {})
+    .get("properties", {})
+)
+ancestors = status_props.get("ancestors")
+if not isinstance(ancestors, dict):
+    raise SystemExit(f"experimental {CRD_NAME} CRD must expose status.ancestors")
+ancestor_item_props = (
+    (ancestors.get("items") or {}).get("properties") or {}
+)
+for field in ("ancestorRef", "controllerName", "conditions"):
+    if field not in ancestor_item_props:
+        raise SystemExit(
+            f"experimental {CRD_NAME} CRD status.ancestors items must include {field}"
+        )
+PY
 
 if helm template nantian-gw "$chart_dir" --namespace nantian-gw \
   --set featureMode=invalid > "$tmp_dir/invalid-mode.out" 2>&1; then
