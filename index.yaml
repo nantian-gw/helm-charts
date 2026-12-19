@@ -3,7 +3,7 @@ entries:
   nantian-gw:
   - apiVersion: v2
     appVersion: 2026.08.0-alpha.1
-    created: "2026-12-19T18:25:39.524049224Z"
+    created: "2026-12-19T20:23:23.96595172Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -31,7 +31,35 @@ entries:
     version: 0.4.0-alpha.1-fd138c5
   - apiVersion: v2
     appVersion: 2026.08.0-alpha.1
-    created: "2026-12-19T18:25:39.516463486Z"
+    created: "2026-12-19T20:23:23.961494891Z"
+    dependencies:
+    - condition: gatewayAPI.installCRDs
+      name: gateway-api-crds-standard
+      repository: file://./charts/gateway-api-crds-standard
+      version: 0.1.0
+    description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
+      plane and Rust data plane
+    digest: 02e336a419870bd3b9eff2c8755eaee13cb410437e77f62a7d3b4177648d68e5
+    home: https://github.com/nantian-gw/gateway
+    icon: https://raw.githubusercontent.com/nantian-gw/nantian-gw/main/logo.png
+    keywords:
+    - gateway
+    - gateway-api
+    - nantian
+    - rust
+    - kubernetes
+    maintainers:
+    - name: Nantian Gateway Maintainers
+    name: nantian-gw
+    sources:
+    - https://github.com/nantian-gw/gateway
+    type: application
+    urls:
+    - https://chart.nantian.dev/nantian-gw-0.4.0-alpha.1-fc0a2d2.tgz
+    version: 0.4.0-alpha.1-fc0a2d2
+  - apiVersion: v2
+    appVersion: 2026.08.0-alpha.1
+    created: "2026-12-19T20:23:23.95709026Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -59,7 +87,7 @@ entries:
     version: 0.4.0-alpha.1-d14fa55
   - apiVersion: v2
     appVersion: 2026.08.0-alpha.1
-    created: "2026-12-19T18:25:39.508954387Z"
+    created: "2026-12-19T20:23:23.952777046Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -87,7 +115,7 @@ entries:
     version: 0.4.0-alpha.1-c589ce8
   - apiVersion: v2
     appVersion: 2026.08.0-alpha.1
-    created: "2026-12-19T18:25:39.502875125Z"
+    created: "2026-12-19T20:23:23.94824899Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -115,7 +143,7 @@ entries:
     version: 0.4.0-alpha.1-a114ba7
   - apiVersion: v2
     appVersion: 2026.08.0-alpha.1
-    created: "2026-12-19T18:25:39.495999581Z"
+    created: "2026-12-19T20:23:23.944084278Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -143,7 +171,7 @@ entries:
     version: 0.4.0-alpha.1-9ad356c
   - apiVersion: v2
     appVersion: 2026.08.0-alpha.1
-    created: "2026-12-19T18:25:39.48936867Z"
+    created: "2026-12-19T20:23:23.93983731Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -171,7 +199,7 @@ entries:
     version: 0.4.0-alpha.1-85a33d1
   - apiVersion: v2
     appVersion: 2026.08.0-alpha.1
-    created: "2026-12-19T18:25:39.48220197Z"
+    created: "2026-12-19T20:23:23.935269259Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -199,7 +227,7 @@ entries:
     version: 0.4.0-alpha.1-4f49fc9
   - apiVersion: v2
     appVersion: 2026.08.0-alpha.1
-    created: "2026-12-19T18:25:39.474913192Z"
+    created: "2026-12-19T20:23:23.930979195Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -227,7 +255,7 @@ entries:
     version: 0.4.0-alpha.1-3fb6484
   - apiVersion: v2
     appVersion: 2026.08.0-alpha.1
-    created: "2026-12-19T18:25:39.466785666Z"
+    created: "2026-12-19T20:23:23.926490157Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -255,7 +283,7 @@ entries:
     version: 0.4.0-alpha.1-3c515cb
   - apiVersion: v2
     appVersion: 2026.08.0-alpha.1
-    created: "2026-12-19T18:25:39.460011032Z"
+    created: "2026-12-19T20:23:23.92181882Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -283,7 +311,7 @@ entries:
     version: 0.4.0-alpha.1-16fee9e
   - apiVersion: v2
     appVersion: 2026.08.0-alpha.1
-    created: "2026-12-19T18:25:39.45275843Z"
+    created: "2026-12-19T20:23:23.917784176Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -311,7 +339,7 @@ entries:
     version: 0.4.0-alpha.1-0a7697b
   - apiVersion: v2
     appVersion: 2026.08.0-alpha.1
-    created: "2026-12-19T18:25:39.531394845Z"
+    created: "2026-12-19T20:23:23.970765124Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -339,7 +367,7 @@ entries:
     version: 0.4.0-alpha.1
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.446721126Z"
+    created: "2026-12-19T20:23:23.91399827Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -367,7 +395,7 @@ entries:
     version: 0.3.1-a0321d2
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.439311695Z"
+    created: "2026-12-19T20:23:23.909215186Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -395,7 +423,7 @@ entries:
     version: 0.3.1-91bc52b
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.43137348Z"
+    created: "2026-12-19T20:23:23.904440032Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -423,7 +451,7 @@ entries:
     version: 0.3.1-17c4da0
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.424787652Z"
+    created: "2026-12-19T20:23:23.900463044Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -450,7 +478,7 @@ entries:
     version: 0.3.0-e7b7b63
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.416870739Z"
+    created: "2026-12-19T20:23:23.895802214Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -478,7 +506,7 @@ entries:
     version: 0.3.0-af33d4e
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.410832874Z"
+    created: "2026-12-19T20:23:23.891075403Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -506,7 +534,7 @@ entries:
     version: 0.3.0-a78cf7d
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.403472813Z"
+    created: "2026-12-19T20:23:23.886779902Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -533,7 +561,7 @@ entries:
     version: 0.3.0-82d36ce
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.395978076Z"
+    created: "2026-12-19T20:23:23.882409381Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -560,7 +588,7 @@ entries:
     version: 0.3.0-7426b8b
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.388115544Z"
+    created: "2026-12-19T20:23:23.877948241Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -587,7 +615,7 @@ entries:
     version: 0.3.0-734f260
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.381994675Z"
+    created: "2026-12-19T20:23:23.873637982Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -615,7 +643,7 @@ entries:
     version: 0.3.0-6ebbb8c
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.374904545Z"
+    created: "2026-12-19T20:23:23.869261199Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -642,7 +670,7 @@ entries:
     version: 0.3.0-6d687c7
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.367983516Z"
+    created: "2026-12-19T20:23:23.864669867Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -670,7 +698,7 @@ entries:
     version: 0.3.0-6cd2709
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.360834339Z"
+    created: "2026-12-19T20:23:23.86039417Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -698,7 +726,7 @@ entries:
     version: 0.3.0-413f3ea
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.353349532Z"
+    created: "2026-12-19T20:23:23.855755227Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -726,7 +754,7 @@ entries:
     version: 0.3.0-3e6b2be
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.345059578Z"
+    created: "2026-12-19T20:23:23.851387Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -754,7 +782,7 @@ entries:
     version: 0.3.0-35cea57
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.338141309Z"
+    created: "2026-12-19T20:23:23.847466797Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -781,7 +809,7 @@ entries:
     version: 0.3.0-00cac77
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.330756294Z"
+    created: "2026-12-19T20:23:23.84285866Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -808,7 +836,7 @@ entries:
     version: 0.2.3
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.32418443Z"
+    created: "2026-12-19T20:23:23.838279959Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -835,7 +863,7 @@ entries:
     version: 0.2.3-fa15e53
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.318054078Z"
+    created: "2026-12-19T20:23:23.833945463Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -862,7 +890,7 @@ entries:
     version: 0.2.3-f375099
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.310644547Z"
+    created: "2026-12-19T20:23:23.829718369Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -889,7 +917,7 @@ entries:
     version: 0.2.3-f222158
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.304240739Z"
+    created: "2026-12-19T20:23:23.825813249Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 32e40565e269fd23348cfbaf394eeecffc3befc43a3fa5a24afa591a87785c13
@@ -911,7 +939,7 @@ entries:
     version: 0.2.3-eebe14d
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.293214001Z"
+    created: "2026-12-19T20:23:23.81940698Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 4cff99ec206ca975205efafed9acd9e4023bb10682ee637e333c632359f4739c
@@ -933,7 +961,7 @@ entries:
     version: 0.2.3-e15ef4d
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.281286316Z"
+    created: "2026-12-19T20:23:23.812423777Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: f6a69d40b0295d199baf90d7c7495644bc6f5d7b8045001262f36fbaea7c87e5
@@ -955,7 +983,7 @@ entries:
     version: 0.2.3-dcfdcc7
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.26869944Z"
+    created: "2026-12-19T20:23:23.804965796Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -982,7 +1010,7 @@ entries:
     version: 0.2.3-db3eb7a
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.262248329Z"
+    created: "2026-12-19T20:23:23.801055284Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1009,7 +1037,7 @@ entries:
     version: 0.2.3-ca59393
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.254955546Z"
+    created: "2026-12-19T20:23:23.796573357Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1036,7 +1064,7 @@ entries:
     version: 0.2.3-c5c733a
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.247463599Z"
+    created: "2026-12-19T20:23:23.792359241Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1063,7 +1091,7 @@ entries:
     version: 0.2.3-bd7b814
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.236955767Z"
+    created: "2026-12-19T20:23:23.788159253Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1090,7 +1118,7 @@ entries:
     version: 0.2.3-ba0edc4
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.227038436Z"
+    created: "2026-12-19T20:23:23.783715889Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1117,7 +1145,7 @@ entries:
     version: 0.2.3-b5035e5
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.220293138Z"
+    created: "2026-12-19T20:23:23.779481215Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1144,7 +1172,7 @@ entries:
     version: 0.2.3-a52f21c
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.21378714Z"
+    created: "2026-12-19T20:23:23.775718343Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1171,7 +1199,7 @@ entries:
     version: 0.2.3-9adf7b0
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.199212064Z"
+    created: "2026-12-19T20:23:23.766290121Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 7f1c96c2c81e9585626909aec20b74de5eb62edac0674dd95b57fbaaed36fb5d
@@ -1193,7 +1221,7 @@ entries:
     version: 0.2.3-952d3de
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.183017017Z"
+    created: "2026-12-19T20:23:23.758983883Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1220,7 +1248,7 @@ entries:
     version: 0.2.3-92e2f4c
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.173770629Z"
+    created: "2026-12-19T20:23:23.754674977Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1247,7 +1275,7 @@ entries:
     version: 0.2.3-920605f
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.166712031Z"
+    created: "2026-12-19T20:23:23.749849213Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1274,7 +1302,7 @@ entries:
     version: 0.2.3-8e81e35
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.158094637Z"
+    created: "2026-12-19T20:23:23.745642129Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: c25b579c0c7c956eac699d6f8a9f5e119f4bcfb156690ee09dfadbae18395892
@@ -1296,7 +1324,7 @@ entries:
     version: 0.2.3-801663e
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.145935432Z"
+    created: "2026-12-19T20:23:23.737677356Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1323,7 +1351,7 @@ entries:
     version: 0.2.3-7d0d3af
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.139171159Z"
+    created: "2026-12-19T20:23:23.733383697Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1350,7 +1378,7 @@ entries:
     version: 0.2.3-765d41e
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.133122053Z"
+    created: "2026-12-19T20:23:23.729365487Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 6f9a46f60a3ffff5454baf251db0d2f0be6f75ac81668a1b6da021e9522f5986
@@ -1372,7 +1400,7 @@ entries:
     version: 0.2.3-6fb97ac
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.12126382Z"
+    created: "2026-12-19T20:23:23.722297128Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 1710c8bbc4003a1ffee0feb04d2a8d80899ac30caa3c0b942eaebfa6bec1e453
@@ -1394,7 +1422,7 @@ entries:
     version: 0.2.3-65b7818
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.103614133Z"
+    created: "2026-12-19T20:23:23.709783101Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1421,7 +1449,7 @@ entries:
     version: 0.2.3-5de53cb
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.096523212Z"
+    created: "2026-12-19T20:23:23.705973505Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 535d23780ff747cd934d0812341b4b941b077465f2777303c88d9bce111a5014
@@ -1443,7 +1471,7 @@ entries:
     version: 0.2.3-5b6bf32
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.073987335Z"
+    created: "2026-12-19T20:23:23.69404469Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1470,7 +1498,7 @@ entries:
     version: 0.2.3-57cb44d
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.067134779Z"
+    created: "2026-12-19T20:23:23.689405661Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1497,7 +1525,7 @@ entries:
     version: 0.2.3-55c7ae6
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.060186615Z"
+    created: "2026-12-19T20:23:23.685237476Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1524,7 +1552,7 @@ entries:
     version: 0.2.3-500b71f
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.054379251Z"
+    created: "2026-12-19T20:23:23.681577093Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: a82df18c8b8bf38964aa9258afcdb7922a328130edd0397718f0e64257a1fe0c
@@ -1546,7 +1574,7 @@ entries:
     version: 0.2.3-4d3bbda
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.042772367Z"
+    created: "2026-12-19T20:23:23.67464952Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 68a02a83e1efa8ac61d4fd7e015b14ac3db8ba00394042fbf095bfd056c9f5ae
@@ -1568,7 +1596,7 @@ entries:
     version: 0.2.3-46a15da
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.030239069Z"
+    created: "2026-12-19T20:23:23.667397484Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1595,7 +1623,7 @@ entries:
     version: 0.2.3-442c58b
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:39.022502052Z"
+    created: "2026-12-19T20:23:23.663192263Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1622,7 +1650,7 @@ entries:
     version: 0.2.3-38c31e7
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.016098011Z"
+    created: "2026-12-19T20:23:23.658996777Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1649,7 +1677,7 @@ entries:
     version: 0.2.3-31e4d34
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.009106997Z"
+    created: "2026-12-19T20:23:23.654658971Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1676,7 +1704,7 @@ entries:
     version: 0.2.3-2b7c5a9
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.002280219Z"
+    created: "2026-12-19T20:23:23.650243659Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1703,7 +1731,7 @@ entries:
     version: 0.2.3-29f0ba2
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.995369552Z"
+    created: "2026-12-19T20:23:23.645685709Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1730,7 +1758,7 @@ entries:
     version: 0.2.3-276ed64
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.989305599Z"
+    created: "2026-12-19T20:23:23.641681179Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 4e8bb842f9d0e7472ff099c25a58143e0ed8364e3af1805b8f6fb19cf5575a6e
@@ -1752,7 +1780,7 @@ entries:
     version: 0.2.3-23fabed
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:38.977352038Z"
+    created: "2026-12-19T20:23:23.63411861Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1779,7 +1807,7 @@ entries:
     version: 0.2.3-1b5ca08
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.967693668Z"
+    created: "2026-12-19T20:23:23.630410667Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 41ee3554b914c209d47a9a3d2a9f8f160422cf43726af23810c8a8403394f554
@@ -1801,7 +1829,7 @@ entries:
     version: 0.2.3-19992d4
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.956439002Z"
+    created: "2026-12-19T20:23:23.623361221Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 5ac9d6a9bf479814e16af817ffad4c52d4ecea6a22b7220a4b72a31154fe609f
@@ -1823,7 +1851,7 @@ entries:
     version: 0.2.3-142a30d
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.942757386Z"
+    created: "2026-12-19T20:23:23.615663565Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1850,7 +1878,7 @@ entries:
     version: 0.2.3-07ca55a
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.935474617Z"
+    created: "2026-12-19T20:23:23.61148943Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1877,7 +1905,7 @@ entries:
     version: 0.2.3-058a223
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.929171437Z"
+    created: "2026-12-19T20:23:23.607339663Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1904,7 +1932,7 @@ entries:
     version: 0.2.3-03afe37
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:38.921100205Z"
+    created: "2026-12-19T20:23:23.603281757Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1931,7 +1959,7 @@ entries:
     version: 0.2.3-02681f9
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.20561522Z"
+    created: "2026-12-19T20:23:23.771110792Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1958,7 +1986,7 @@ entries:
     version: 0.2.3-9977593
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.11108338Z"
+    created: "2026-12-19T20:23:23.714981702Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -1985,7 +2013,7 @@ entries:
     version: 0.2.3-6105187
   - apiVersion: v2
     appVersion: 2026.06.0
-    created: "2026-12-19T18:25:39.081083403Z"
+    created: "2026-12-19T20:23:23.698310122Z"
     dependencies:
     - condition: gatewayAPI.installCRDs
       name: gateway-api-crds-standard
@@ -2012,7 +2040,7 @@ entries:
     version: 0.2.3-5939967
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.914562878Z"
+    created: "2026-12-19T20:23:23.599246582Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 582252bd77b6759357696fcdb77a10e31e2dbffe33c725174e9f09c2cb77b968
@@ -2034,7 +2062,7 @@ entries:
     version: 0.2.2-d5b69ab
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.901783926Z"
+    created: "2026-12-19T20:23:23.592972362Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 441d83598f166c53fd922cc1d6e618527137a6a7ceb22a12a7fddb0e91f246b3
@@ -2056,7 +2084,7 @@ entries:
     version: 0.2.2-61d5c2f
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.888299605Z"
+    created: "2026-12-19T20:23:23.586705426Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 3e8fdde0e7cebecc6b051475bc10392b992385a2649b66ace82849ea7deab2e8
@@ -2078,7 +2106,7 @@ entries:
     version: 0.2.1-31b590f
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.870646957Z"
+    created: "2026-12-19T20:23:23.579613241Z"
     description: Nantian Gateway - Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane
     digest: 012ed9f8e17b62d79809646796ab5cb8e0ac967d050dccd4f440e56e722d6653
@@ -2102,7 +2130,7 @@ entries:
       experimental: "true"
     apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.837803804Z"
+    created: "2026-12-19T20:23:23.561331511Z"
     description: Nantian Gateway — Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane (experimental internal chart)
     digest: 4e56bf4579af2ee476fd5987104db42f638ac160c217357d30e4ca01b7bc2f97
@@ -2126,7 +2154,7 @@ entries:
       experimental: "true"
     apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.858077376Z"
+    created: "2026-12-19T20:23:23.572335201Z"
     description: Nantian Gateway — Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane (experimental internal chart)
     digest: c49ff3c347efdb4e048adc94b038e35e0417f9aeb611ce855a1fa63fa7c79930
@@ -2150,7 +2178,7 @@ entries:
       experimental: "true"
     apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.856009995Z"
+    created: "2026-12-19T20:23:23.57168252Z"
     description: Nantian Gateway — Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane (experimental internal chart)
     digest: c53d1334fd2243b926ff31407004786779ad4f64b44943220aeff11f13135dc8
@@ -2174,7 +2202,7 @@ entries:
       experimental: "true"
     apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.850439388Z"
+    created: "2026-12-19T20:23:23.56935415Z"
     description: Nantian Gateway — Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane (experimental internal chart)
     digest: 87b49cd270b8d970ce3bd10216a0c03eb9297859428214565a59f2782637eaed
@@ -2198,7 +2226,7 @@ entries:
       experimental: "true"
     apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.846847301Z"
+    created: "2026-12-19T20:23:23.566615654Z"
     description: Nantian Gateway — Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane (experimental internal chart)
     digest: dacfecbc25f01016cd63a153b74c6c9b33920f8ac74adfbb25bbc96845fe56bf
@@ -2222,7 +2250,7 @@ entries:
       experimental: "true"
     apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.842210439Z"
+    created: "2026-12-19T20:23:23.563963636Z"
     description: Nantian Gateway — Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane (experimental internal chart)
     digest: 3cd58e4ff62a153080d308b352e82762bf7404c5a73efc3225bdd9439add722b
@@ -2246,7 +2274,7 @@ entries:
       experimental: "true"
     apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.834043362Z"
+    created: "2026-12-19T20:23:23.558991894Z"
     description: Nantian Gateway — Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane (experimental internal chart)
     digest: 32b0dd0f6150f4ccfeeee7e8949715a9c8b64b938086e2b4b021891e7dd10cbd
@@ -2270,7 +2298,7 @@ entries:
       experimental: "true"
     apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.832814337Z"
+    created: "2026-12-19T20:23:23.558327505Z"
     description: Nantian Gateway — Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane (experimental internal chart)
     digest: 535da2a143cff5f3b3aec3635157dad9273bfbdc5116cdfc3ce195ab9da14081
@@ -2294,7 +2322,7 @@ entries:
       experimental: "true"
     apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-19T18:25:38.827421003Z"
+    created: "2026-12-19T20:23:23.555299803Z"
     description: Nantian Gateway — Kubernetes Gateway API implementation with Go control
       plane and Rust/Nantian data plane (experimental internal chart)
     digest: b4b2a9ff6524e08cf0cc38b829769d7dafbd734a995f7a5f336fb32afd03986c
@@ -2314,4 +2342,4 @@ entries:
     urls:
     - https://chart.nantian.dev/nantian-gw-0.1.0-47c5e31.tgz
     version: 0.1.0-47c5e31
-generated: "2026-12-19T18:25:38.826061865Z"
+generated: "2026-12-19T20:23:23.554485779Z"
