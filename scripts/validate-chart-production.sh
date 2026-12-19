@@ -32,6 +32,7 @@ staging_render="$tmp_dir/values-staging.rendered.yaml"
 production_render="$tmp_dir/values-production.rendered.yaml"
 ai_gateway_render="$tmp_dir/values-ai-gateway.rendered.yaml"
 service_monitor_render="$tmp_dir/service-monitor.rendered.yaml"
+observability_render="$tmp_dir/observability.rendered.yaml"
 
 python3 - "$chart_dir/values.yaml" <<'PY'
 import sys
@@ -279,7 +280,12 @@ helm template nantian-gw "$chart_dir" --namespace nantian-gw \
   --set serviceMonitor.enabled=true \
   --set 'serviceMonitor.fromNamespaces[0]=monitoring' > "$service_monitor_render"
 
-python3 - "$default_render" "$no_crd_render" "$standard_crd_render" "$experimental_crd_render" "$certs_render" "$custom_namespace_render" "$dashboard_disabled_render" "$dashboard_override_render" "$dashboard_ingress_render" "$self_signed_tls_render" "$cert_manager_render" "$tls_paths_render" "$session_shared_render" "$session_existing_render" "$session_override_render" "$service_monitor_render" "$production_render" <<'PY'
+helm template nantian-gw "$chart_dir" --namespace nantian-gw \
+  --set observability.alerts.enabled=true \
+  --set observability.grafana.dashboards.enabled=true > "$observability_render"
+
+python3 - "$default_render" "$no_crd_render" "$standard_crd_render" "$experimental_crd_render" "$certs_render" "$custom_namespace_render" "$dashboard_disabled_render" "$dashboard_override_render" "$dashboard_ingress_render" "$self_signed_tls_render" "$cert_manager_render" "$tls_paths_render" "$session_shared_render" "$session_existing_render" "$session_override_render" "$service_monitor_render" "$production_render" "$observability_render" <<'PY'
+import json
 import sys
 from pathlib import Path
 
@@ -737,6 +743,50 @@ elif production_auth_mode != "kubernetes":
         "production controlplane adminAuth must use kubernetes auth or a "
         f"non-placeholder static secret reference, got authMode={production_auth_mode!r}"
     )
+
+observability_rules = named_doc(sys.argv[18], "PrometheusRule", "nantian-gw-alerts")
+alert_exprs = [
+    rule["expr"]
+    for group in observability_rules["spec"].get("groups", [])
+    for rule in group.get("rules", [])
+]
+if not alert_exprs:
+    raise SystemExit("observability PrometheusRule must contain alert rules")
+stale_metrics = (
+    "controller_runtime_reconcile_errors_total",
+    "xds_push_duration_seconds",
+    "http_requests_total",
+    "http_request_duration_seconds",
+)
+required_metrics = (
+    "nantian_gw_controlplane_reconciler_runner_failures_total",
+    "nantian_gw_controlplane_xds_snapshot_send_duration_seconds_bucket",
+    "nantian_gw_dataplane_traffic_status_5xx_total",
+    "nantian_gw_dataplane_traffic_request_events_total",
+    "nantian_gw_dataplane_traffic_request_latency_ms_bucket",
+)
+for expr in alert_exprs:
+    for stale in stale_metrics:
+        if stale in expr:
+            raise SystemExit(f"alert expression references non-project metric {stale!r}: {expr}")
+    if 'namespace="nantian-gw"' not in expr:
+        raise SystemExit(f"alert expression must select the chart namespace: {expr}")
+    if "nantian_gw_controlplane_" not in expr and "nantian_gw_dataplane_" not in expr:
+        raise SystemExit(f"alert expression must reference project metrics: {expr}")
+for metric in required_metrics:
+    if not any(metric in expr for expr in alert_exprs):
+        raise SystemExit(f"observability PrometheusRule missing expected metric {metric}")
+
+grafana_configmap = named_doc(sys.argv[18], "ConfigMap", "nantian-gw-grafana-dashboards")
+dashboard_raw = grafana_configmap.get("data", {}).get("nantian-gw-overview.json", "")
+if not dashboard_raw.strip():
+    raise SystemExit("grafana dashboard ConfigMap must embed a non-empty overview.json")
+try:
+    dashboard = json.loads(dashboard_raw)
+except json.JSONDecodeError as exc:
+    raise SystemExit(f"grafana overview.json is not valid JSON: {exc}") from exc
+if not dashboard.get("panels"):
+    raise SystemExit("grafana overview.json must contain dashboard panels")
 PY
 
 if grep -Eq 'gen(CA|SignedCert).*\b3650\b' "$chart_dir/templates/certs.yaml"; then

@@ -1,4 +1,5 @@
 {{- if .Values.observability.alerts.enabled }}
+{{- $ns := include "nantian-gw.namespace" . }}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -9,14 +10,14 @@ spec:
     - name: nantian-gw.controlplane
       rules:
         - alert: ControlPlaneReconcileErrors
-          expr: rate(controller_runtime_reconcile_errors_total[5m]) > 0
+          expr: increase(nantian_gw_controlplane_reconciler_runner_failures_total{namespace="{{ $ns }}"}[5m]) > 0
           for: 5m
           labels:
             severity: warning
           annotations:
             summary: "Control plane reconcile error rate is non-zero"
         - alert: XDSPushLatencyHigh
-          expr: histogram_quantile(0.99, rate(xds_push_duration_seconds_bucket[5m])) > 5
+          expr: histogram_quantile(0.99, sum by (le) (rate(nantian_gw_controlplane_xds_snapshot_send_duration_seconds_bucket{namespace="{{ $ns }}"}[5m]))) > 5
           for: 10m
           labels:
             severity: critical
@@ -25,14 +26,14 @@ spec:
     - name: nantian-gw.dataplane
       rules:
         - alert: HighErrorRate
-          expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.05
+          expr: sum(rate(nantian_gw_dataplane_traffic_status_5xx_total{namespace="{{ $ns }}"}[5m])) / sum(rate(nantian_gw_dataplane_traffic_request_events_total{namespace="{{ $ns }}"}[5m])) > 0.05
           for: 5m
           labels:
             severity: critical
           annotations:
             summary: "Data plane 5xx error rate exceeds 5%"
         - alert: HighLatency
-          expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m])) > 1
+          expr: histogram_quantile(0.99, sum by (le) (rate(nantian_gw_dataplane_traffic_request_latency_ms_bucket{namespace="{{ $ns }}"}[5m]))) > 1000
           for: 5m
           labels:
             severity: warning

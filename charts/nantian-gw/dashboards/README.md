@@ -1,12 +1,8 @@
 # Grafana Dashboards
 
-Place exported Grafana dashboard JSON files here and reference in values.yaml.
+Exported Grafana dashboard JSON files referenced by `templates/grafana-dashboards.yaml`.
 
-## Coming Soon
-- Overview dashboard: global traffic, error rate, latency
-- Control plane dashboard: reconciliation latency, xDS push frequency
-- Data plane dashboard: request QPS, P99 latency, connections
-- AI gateway dashboard: token usage, provider latency, rate limits
+- `overview.json`: global data plane traffic, 5xx error ratio, P99 latency, xDS push latency, and reconcile failures.
 
 Enable via:
 ```yaml
