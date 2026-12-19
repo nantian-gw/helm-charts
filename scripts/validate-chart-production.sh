@@ -33,6 +33,7 @@ production_render="$tmp_dir/values-production.rendered.yaml"
 ai_gateway_render="$tmp_dir/values-ai-gateway.rendered.yaml"
 service_monitor_render="$tmp_dir/service-monitor.rendered.yaml"
 observability_render="$tmp_dir/observability.rendered.yaml"
+custom_observability_render="$tmp_dir/custom-observability.rendered.yaml"
 
 python3 - "$chart_dir/values.yaml" <<'PY'
 import sys
@@ -284,7 +285,13 @@ helm template nantian-gw "$chart_dir" --namespace nantian-gw \
   --set observability.alerts.enabled=true \
   --set observability.grafana.dashboards.enabled=true > "$observability_render"
 
-python3 - "$default_render" "$no_crd_render" "$standard_crd_render" "$experimental_crd_render" "$certs_render" "$custom_namespace_render" "$dashboard_disabled_render" "$dashboard_override_render" "$dashboard_ingress_render" "$self_signed_tls_render" "$cert_manager_render" "$tls_paths_render" "$session_shared_render" "$session_existing_render" "$session_override_render" "$service_monitor_render" "$production_render" "$observability_render" <<'PY'
+helm template customrel "$chart_dir" --namespace release-ns \
+  --set namespace.create=true \
+  --set namespace.name=workload-ns \
+  --set observability.alerts.enabled=true \
+  --set observability.grafana.dashboards.enabled=true > "$custom_observability_render"
+
+python3 - "$default_render" "$no_crd_render" "$standard_crd_render" "$experimental_crd_render" "$certs_render" "$custom_namespace_render" "$dashboard_disabled_render" "$dashboard_override_render" "$dashboard_ingress_render" "$self_signed_tls_render" "$cert_manager_render" "$tls_paths_render" "$session_shared_render" "$session_existing_render" "$session_override_render" "$service_monitor_render" "$production_render" "$observability_render" "$custom_observability_render" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -745,6 +752,10 @@ elif production_auth_mode != "kubernetes":
     )
 
 observability_rules = named_doc(sys.argv[18], "PrometheusRule", "nantian-gw-alerts")
+if observability_rules.get("metadata", {}).get("namespace") != "nantian-gw":
+    raise SystemExit(
+        "observability PrometheusRule must render in the chart namespace nantian-gw"
+    )
 alert_exprs = [
     rule["expr"]
     for group in observability_rules["spec"].get("groups", [])
@@ -787,6 +798,46 @@ except json.JSONDecodeError as exc:
     raise SystemExit(f"grafana overview.json is not valid JSON: {exc}") from exc
 if not dashboard.get("panels"):
     raise SystemExit("grafana overview.json must contain dashboard panels")
+
+namespace_variables = [
+    variable
+    for variable in dashboard.get("templating", {}).get("list", [])
+    if variable.get("name") == "namespace"
+]
+if not namespace_variables:
+    raise SystemExit("grafana overview.json must define a namespace template variable")
+namespace_variable = namespace_variables[0]
+if namespace_variable.get("includeAll") is not True or namespace_variable.get("multi") is not True:
+    raise SystemExit(
+        "grafana overview.json namespace variable must allow selecting all namespaces"
+    )
+if namespace_variable.get("current"):
+    raise SystemExit(
+        "grafana overview.json namespace variable must not default to a hardcoded namespace"
+    )
+if "nantian_gw_.*" not in namespace_variable.get("definition", ""):
+    raise SystemExit(
+        "grafana overview.json namespace variable must query all project metrics"
+    )
+
+custom_observability_rules = named_doc(
+    sys.argv[19], "PrometheusRule", "customrel-nantian-gw-alerts"
+)
+if custom_observability_rules.get("metadata", {}).get("namespace") != "workload-ns":
+    raise SystemExit(
+        "custom-namespace PrometheusRule must render in the configured namespace workload-ns"
+    )
+custom_alert_exprs = [
+    rule["expr"]
+    for group in custom_observability_rules["spec"].get("groups", [])
+    for rule in group.get("rules", [])
+]
+if not custom_alert_exprs or any(
+    'namespace="workload-ns"' not in expr for expr in custom_alert_exprs
+):
+    raise SystemExit(
+        "custom-namespace alert expressions must select the configured namespace workload-ns"
+    )
 PY
 
 if grep -Eq 'gen(CA|SignedCert).*\b3650\b' "$chart_dir/templates/certs.yaml"; then

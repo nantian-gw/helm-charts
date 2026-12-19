@@ -224,24 +224,20 @@
         "type": "datasource"
       },
       {
-        "current": {
-          "selected": false,
-          "text": "nantian-gw",
-          "value": "nantian-gw"
-        },
+        "current": {},
         "datasource": {
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "label_values(nantian_gw_dataplane_traffic_request_events_total, namespace)",
+        "definition": "label_values({__name__=~\"nantian_gw_.*\"}, namespace)",
         "hide": 0,
-        "includeAll": false,
+        "includeAll": true,
         "label": "Namespace",
-        "multi": false,
+        "multi": true,
         "name": "namespace",
         "options": [],
         "query": {
-          "query": "label_values(nantian_gw_dataplane_traffic_request_events_total, namespace)",
+          "query": "label_values({__name__=~\"nantian_gw_.*\"}, namespace)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 1,

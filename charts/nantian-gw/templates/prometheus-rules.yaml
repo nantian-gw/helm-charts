@@ -4,6 +4,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   name: {{ include "nantian-gw.fullname" . }}-alerts
+  namespace: {{ include "nantian-gw.namespace" . }}
   labels: {{- include "nantian-gw.labels" . | nindent 4 }}
 spec:
   groups:
