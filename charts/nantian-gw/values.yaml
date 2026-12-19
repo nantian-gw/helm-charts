@@ -688,6 +688,10 @@ serviceMonitor:
 # =============================================================================
 # Observability
 # =============================================================================
+# PrometheusRule, dashboard, and panel queries filter on the `namespace` label
+# attached to metrics at scrape time. Prometheus Operator
+# ServiceMonitor/PodMonitor defaults preserve it; bare Kubernetes scrape
+# configs must keep the target namespace label.
 observability:
   # -- PrometheusRule alert rules for the Nantian GW control plane and data plane
   alerts:

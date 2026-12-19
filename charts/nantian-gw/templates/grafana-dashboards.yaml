@@ -1,4 +1,5 @@
 {{- if .Values.observability.grafana.dashboards.enabled }}
+{{- $dashboard := required "observability.grafana.dashboards.enabled requires charts/nantian-gw/dashboards/overview.json to exist and be non-empty" (.Files.Get "dashboards/overview.json") }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -9,5 +10,5 @@ metadata:
     grafana_dashboard: "1"
 data:
   nantian-gw-overview.json: |
-{{ .Files.Get "dashboards/overview.json" | indent 4 }}
+{{ $dashboard | indent 4 }}
 {{- end }}
